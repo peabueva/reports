@@ -297,6 +297,34 @@
   .rep__chip--period { font-size: 15px; font-weight: 600; }
   .rep__body { flex: 1 1 0; min-height: 0; margin-top: 0; background: #fff; overflow: auto; }
 
+  /* Вариант «Сверка» — панель «Сверка по банковским операциям» с прода (размеры сняты с DOM) */
+  .sv__built { margin-right: 0; padding-right: 12px; gap: 4px; }
+  .sv__chip { height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 100px; background: #ebf4ff; display: inline-flex; align-items: center; font-size: 14px; color: #000; cursor: pointer; }
+  .sv__body { flex: 1 1 0; min-height: 0; overflow: auto; background: #fff; border-radius: 0 8px 0 0; box-shadow: 0 0 8px rgba(0,0,0,.06); font-size: 14px; line-height: 17px; color: #000; }
+  .sv__sum { margin: 12px 12px 0; padding: 14px 12px 14px 24px; background: #f5faff; border-radius: 12px; }
+  .sv__row { display: grid; grid-template-columns: 1fr 146px 146px 146px 140px; height: 31px; align-items: start; }
+  .sv__row > span:not(:first-child) { text-align: right; white-space: nowrap; }
+  .sv__row--h { height: 26px; font-size: 12px; line-height: 15px; color: #8991a9; }
+  .sv__row--h > span:not(:first-child) { padding-right: 17px; }
+  .sv__n small { font-size: 12px; color: #656c87; }
+  .sv__n small.is-zero { color: #ccc; }
+  .sv__n.is-red, .sv__n.is-red small { color: #c2140a; }
+  .sv__bank { padding: 0; border: 0; background: none; font: inherit; color: #313e78; cursor: pointer; }
+  .sv__bank:hover { color: #153f6f; }
+  .sv__date { height: 32px; margin-top: 12px; padding-left: 16px; display: flex; align-items: center; gap: 8px; font-weight: 600; color: #313e78; cursor: pointer; }
+  .sv__date i { width: 7px; height: 7px; border: solid #8991a9; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -4px; }
+  .sv__grp { padding: 8px 16px 0; min-height: 23px; font-weight: 600; color: #313e78; }
+  .sv__act { padding: 0; border: 0; background: none; font-family: inherit; font-size: 12px; line-height: 15px; font-weight: 400; color: #2562aa; cursor: pointer; }
+  .sv__act:hover { color: #153f6f; }
+  .sv__sum + .sv__grp { margin-top: 16px; }   /* первый блок — на месте строки даты с прода */
+  .sv__pay { display: grid; grid-template-columns: 1fr 146px 146px 146px 140px; padding: 8px 16px 6px 36px; cursor: pointer; }
+  .sv__pay:hover { background: #f3f4f8; }
+  .sv__pay--note { cursor: default; } .sv__pay--note:hover { background: none; } .sv__pay--note .sv__pay-t { grid-column: 1 / -1; } .sv__pay--note .sv__pay-d { width: auto; white-space: normal; }
+  .sv__pay > span { text-align: right; white-space: nowrap; }
+  .sv__pay-t { min-width: 0; position: relative; z-index: 1; white-space: nowrap; }
+  .sv__pay-d { width: 408px; font-size: 12px; line-height: 15px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sv__max { width: 32px; height: 32px; margin-top: 6px; display: flex; align-items: center; justify-content: center; font-family: "cbuc-icons"; font-size: 16px; color: #656c87; cursor: pointer; }
+
   /* Таблица: колонки как в макете «Расчеты по эквайрингу» (Figma 33184:306168): На начало (1) · Обороты (2) · На конец (1) */
   .rt { padding-top: 9px; display: grid; grid-template-columns: 20px 381px 120px 128px 128px 123px; }   /* колонки сумм шире, чем в макете, — суммы не прилипают к разделителям */
   .rt > div { box-sizing: border-box; white-space: nowrap; }
@@ -596,9 +624,9 @@ const FIX = {
   nopost2: { rows: { 1: [, 13880.5] } },                                         // проведены 2 поступления Сбербанка на 13 880,50
   post1: { rows: { 9: ['295 515.38'] } },                                        // проведены 2 «Выручки розницы» на 10 451,06                                        // «Выручка розницы» за 14 ноября проведена
 };
-const repRow = (i) => { const r = REP_ROWS[repMode][i]; if (repMode !== 'contracts') return r;
+const repRow = (i, fixed) => { const r = REP_ROWS[repMode][i]; if (repMode !== 'contracts') return r;
   let [name, inn, d, c] = r;
-  const done = chk.st === 'ok' ? Object.keys(FIX) : chk.done;   // «Ошибок нет» — показываем данные после всех исправлений
+  const done = fixed || (chk.st === 'ok' ? Object.keys(FIX).filter(k => !k.startsWith('sv_')) : chk.done);   // sv_ — ошибки только «Сверки»   // fixed — посчитать «как будет после исправлений» (вариант «Сверка»)   // «Ошибок нет» — показываем данные после всех исправлений
   done.forEach(id => { const f = FIX[id]?.rows[i]; if (f) { const set = (v, x) => v === undefined ? x : typeof v === 'number' ? fmt(num(x) + v) : v; d = set(f[0], d); c = set(f[1], c); } });
   return [name, inn, d, c, fmt(num(d) - num(c))]; };
 const repTotal = () => repMode !== 'contracts' ? REP_TOTAL
@@ -645,11 +673,11 @@ const DL = (t) => `<a data-toast="Список документов — в де�
 // список платежей в записи журнала: назначение серым в одну строку, сумма справа (банк — в названии договора, не повторяем)
 // дата, совпадающая с датой предыдущей строки, не повторяется (место под нее остается)
 const sameDate = (list, i, k) => i > 0 && list[i - 1][k] === list[i][k];
-const PAYS = (list) => `<div class="cj__pays">${list.map(([n, sum, t, d], i) => { const [r, k] = sum.split('.'); const S = `<div class="cj__pay-sum">${r}<small>.${k}</small></div>`;   // сумма — в строке плательщика, а без него — в строке назначения (порядок важен для сетки)
-  return `<div class="cj__pay" data-toast="Открыт платеж">${n ? `<div class="cj__pay-name">${n}</div>` : ''}${n ? S : ''}${d ? `<div class="cj__pay-txt cj__pay-txt--d"><span class="cj__doc-date">${sameDate(list, i, 3) ? '' : d}</span><span>${t}</span></div>` : `<div class="cj__pay-txt">${t}</div>`}${n ? '' : S}</div>`; }).join('')}</div>`;
+const PAYS = (list) => Object.assign(new String(`<div class="cj__pays">${list.map(([n, sum, t, d], i) => { const [r, k] = sum.split('.'); const S = `<div class="cj__pay-sum">${r}<small>.${k}</small></div>`;   // сумма — в строке плательщика, а без него — в строке назначения (порядок важен для сетки)
+  return `<div class="cj__pay" data-toast="Открыт платеж">${n ? `<div class="cj__pay-name">${n}</div>` : ''}${n ? S : ''}${d ? `<div class="cj__pay-txt cj__pay-txt--d"><span class="cj__doc-date">${sameDate(list, i, 3) ? '' : d}</span><span>${t}</span></div>` : `<div class="cj__pay-txt">${t}</div>`}${n ? '' : S}</div>`; }).join('')}</div>`), { list, kind: 'pay' });
 // список документов в записи журнала: дата, тип, точка продаж, сумма справа
-const DOCS = (list) => `<div class="cj__pays">${list.map(([d, type, place, sum], i) => { const [r, k] = sum.split('.');
-  return `<div class="cj__pay" data-toast="Открыт документ"><div class="cj__doc-txt"><span class="cj__doc-date">${sameDate(list, i, 0) ? '' : d}</span><span class="cj__doc-type">${type}</span><span class="cj__doc-place">${place}</span></div><div class="cj__pay-sum">${r}<small>.${k}</small></div></div>`; }).join('')}</div>`;
+const DOCS = (list) => Object.assign(new String(`<div class="cj__pays">${list.map(([d, type, place, sum], i) => { const [r, k] = sum.split('.');
+  return `<div class="cj__pay" data-toast="Открыт документ"><div class="cj__doc-txt"><span class="cj__doc-date">${sameDate(list, i, 0) ? '' : d}</span><span class="cj__doc-type">${type}</span><span class="cj__doc-place">${place}</span></div><div class="cj__pay-sum">${r}<small>.${k}</small></div></div>`; }).join('')}</div>`), { list, kind: 'doc' });
 const ISSUES = [
   { id: 'late', row: 2, step: 1, lvl: 'err', text: 'Нет «Выручки розницы» за 1-9 ноября',
     hint: 'Договор создан 10 ноября, а оплаты были раньше. Создайте документы за эти дни',
@@ -818,7 +846,54 @@ function selectIssue(i) {
   }
 }
 
-const reportPanel = () => `<div class="rep__main">
+/* ---------- Вариант «Сверка»: панель «Сверка по банковским операциям» (прод, раздел «Банк»), пока срисована как есть ---------- */
+let ALT = 'сверка';   // вариант решения: «Сверка» / «Розовый журнал» (переключатель вверху панели)
+const svNum = (v, red) => { if (!v) return ''; const [i, d] = v.split('.'); return `<span class="sv__n${red ? ' is-red' : ''}">${i}<small${d === '00' && !red ? ' class="is-zero"' : ''}>.${d}</small></span>`; };
+// сверка идет по одному договору: «Вкусное место», Сбербанк (строка 1 отчета)
+const SV_ROW = 1, SV_NAME = 'Вкусное место, Сбербанк';
+// ошибки договора (только для «Сверки»: в розовом журнале у Сбербанка их нет) — во всех сценариях, кроме «Ошибок нет»
+// после исправления всех: оплачено 618 650.00 = поступило 618 650.00, «Ждем от банка» на конец — 0
+const SV_ISSUES = [
+  { id: 'sv_ost', row: SV_ROW, text: 'Нет начального остатка по счету 57-03',
+    hint: 'Если на дату перехода в Saby эквайер еще не перечислил часть денег, введите эту сумму',
+    btns: [['Ввести остатки', 'Доп. маршрут «Ввести начальные остатки»']] },
+  { id: 'sv_post', row: SV_ROW, text: 'Не проведена «Выручка розницы»',
+    hint: DOCS([['21 ноя', 'Выручка розницы', 'Вкусное место на Ленина', '4 250.00'], ['20 ноя', 'Выручка розницы', 'Вкусное место на Ленина', '2 980.00']]),
+    btns: [['Провести', 'Документы проведены']] },
+  { id: 'sv_cr', row: SV_ROW, text: 'Не загружена выписка за 14-15 ноября',
+    hint: 'Поступления от эквайера за эти дни не попали в учет',
+    btns: [['Загрузить выписку', 'Доп. маршрут «Загрузить банковскую выписку»']] },
+];
+Object.assign(FIX, { sv_post: { rows: { [SV_ROW]: [7230] } }, sv_cr: { rows: { [SV_ROW]: [, 7230] } } });
+const svIssues = () => [...SV_ISSUES, ...ISSUES.filter(x => x.id === 'nopost2')];
+// сравниваем: «Отчеты эквайера» — суммы, какими они будут после исправления всех ошибок; «Проводки» — текущий учет (красным, где не сходится)
+const svTotals = (fixed) => ['', ...[2, 3, 4].map(k => fmt(num(repRow(SV_ROW, fixed)[k])))];
+const svOpen = () => chk.st === 'ok' ? [] : svIssues().filter(x => !chk.done.has(x.id));   // исправленные ошибки уходят из списка
+const svItems = (x) => { const h = x.hint, L = h && h.list;
+  if (!L) return `<div class="sv__pay sv__pay--note"><div class="sv__pay-t"><div class="sv__pay-d">${h}</div></div></div>`;
+  return L.map(it => { const [t, d, sum, col] = h.kind === 'doc' ? [`${it[1]}, ${it[2]}`, it[0], it[3], 1] : [it[0] || 'Райффайзенбанк', it[2], it[1], 2];
+    const vs = ['', '', '', '']; vs[col] = sum;   // документы — в «Оплатах покупателей», платежи — в «Перечислено на р/счет»
+    return `<div class="sv__pay" data-toast="${h.kind === 'doc' ? 'Открыт документ' : 'Открыт платеж'}"><div class="sv__pay-t"><div>${t}</div><div class="sv__pay-d">${d}</div></div>${vs.map(v => `<span>${svNum(v)}</span>`).join('')}</div>`; }).join(''); };
+const svBlock = (x) => `<div class="sv__grp">${x.text} ${x.btns.map(([t, m]) => `<button class="sv__act" type="button" data-fix="${x.id}" data-msg="${m}">${t[0].toLowerCase() + t.slice(1)}</button>`).join('')}</div>${svItems(x)}`;
+const svList = () => svOpen().map(svBlock).join('');   // без группировки: блоки ошибок друг под другом
+const svPanel = () => `<div class="rep__main">
+    <div class="rep__top"><h1 class="rep__title">Сверка с эквайером</h1>
+      <span class="rep__built sv__built">построен в 19:52<i title="Перестроить" data-toast="Отчет перестроен">&#xE62C;</i></span></div>
+    <div class="rep__filters"><span class="rep__funnel" title="Фильтр" data-toast="Окно «Фильтр» — в демо не входит">&#xE94C;</span>
+      <span class="sv__chip" data-toast="Окно «Фильтр» — в демо не входит">${PERIOD}, ${SV_NAME}</span></div>
+    <div class="sv__body">
+      <div class="sv__sum"><div class="sv__row sv__row--h"><span></span>${['Ждем от банка', 'Оплаты покупателей', 'Перечислено на р/счет', 'Ждем от банка'].map(t => `<span>${t}</span>`).join('')}</div>
+        ${(() => { const all = svIssues().map(x => x.id), want = svTotals(all), cur = svTotals(chk.st === 'ok' ? all : undefined); return `<div class="sv__row"><span>Отчеты эквайера</span>${want.map(v => `<span>${svNum(v)}</span>`).join('')}</div>
+        <div class="sv__row"><span>Проводки</span>${cur.map((v, k) => `<span>${svNum(v, v !== want[k])}</span>`).join('')}</div>`; })()}
+        <button class="sv__bank" type="button" data-toast="Сверка с банком — в демо не входит">Сверить с банком</button></div>
+      ${svList()}
+    </div></div>
+  <aside class="rep__tb"><div class="rep__close" title="Закрыть" data-close>&#xE66C;</div>
+    <div class="sv__max" title="Развернуть" data-toast="«Развернуть» — в демо не входит">&#xEA2F;</div>
+    <div class="side-toolbar__bottom"><div class="round" title="Заметки">&#xEA42;</div>${DATE}
+      <div class="round" title="Звонки">&#xE636;</div><div class="round" title="Сообщения">&#xE65D;</div><div class="round round--help" title="Помощь">&#xE9C9;</div></div></aside>`;
+
+const reportPanel = () => ALT === 'сверка' ? svPanel() : `<div class="rep__main">
     <div class="rep__top${chk.st !== 'off' && BTN_VARS[BTN].near ? ' rep__top--near' : ''}"><h1 class="rep__title">Расчеты по эквайрингу</h1>
       ${chk.st !== 'off' ? `<button class="rep__check ${BTN_VARS[BTN].cls}" type="button" data-checkbtn title="Найти расхождения"><i class="rep__check-ic">${BTN_VARS[BTN].lupa ? SVG.check : '&#xEB21;'}</i><span class="rep__check-t">Найти расхождения</span></button>` : ''}
       <span class="rep__built">построен в 15:28<i title="Перестроить" data-toast="Отчет перестроен">&#xE62C;</i></span>
@@ -927,6 +1002,24 @@ frame = DemoFrame.mount({
   onChange({ scenario, variant }) { render(variant || scenario); },
 });
 render('чек_старт');
+
+/* Варианты решения — отдельный переключатель вверху панели, не зависит от сценария */
+const ALTS = [['сверка', 'Сверка'], ['розовый', 'Розовый журнал']];
+const altCard = document.createElement('div');
+altCard.className = 'df-card df-card--scen'; altCard.setAttribute('role', 'radiogroup'); altCard.setAttribute('aria-label', 'Вариант');
+const drawAlts = () => {
+  altCard.innerHTML = `<div class="df-group">Варианты</div><div class="df-options">${ALTS.map(([v, t]) =>
+    `<button class="df-radio${ALT === v ? ' is-on' : ''}" type="button" role="radio" aria-checked="${ALT === v}" data-alt="${v}"><span class="df-radio__box"></span><span class="df-radio__text">${t}</span></button>`).join('')}</div>`;
+  stage.dataset.alt = ALT;
+};
+drawAlts();
+frame.panel.querySelector('.df-card--scen').before(altCard);
+render('чек_старт');
+altCard.addEventListener('click', (e) => {
+  e.stopPropagation();   // иначе рамка примет клик за выбор сценария
+  const r = e.target.closest('[data-alt]'); if (!r || r.dataset.alt === ALT) return;
+  ALT = r.dataset.alt; drawAlts(); render(frame.value.variant || frame.value.scenario);
+});
 </script>
 </body>
 </html>
