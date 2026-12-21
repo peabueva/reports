@@ -330,6 +330,10 @@
   .rt > div { box-sizing: border-box; white-space: nowrap; }
   .rt__h { font-size: 12px; color: var(--text-label_text-color, #8991a9); }
   .rt__grp { grid-row: 1; text-align: center; height: 24px; line-height: 15px; padding-top: 6px !important; }
+  /* линия под заголовком группы («На начало», «Обороты», «На конец») — как в макете и на проде */
+  .rt__grp { position: relative; }
+  .rt__grp:not(:empty)::after { content: ""; position: absolute; left: 8px; right: 6px; bottom: 0; border-bottom: 1px solid #d9d9d9; }
+  .rt__grp--last:not(:empty)::after { right: 12px; }
   .rt__sub { grid-row: 2; text-align: right; padding: 4px 6px 0 0 !important; height: 38px; line-height: 15px; } /* все подзаголовки в две строки; край — как у сумм: 6px от линии */
   .rt__sub--last { padding-right: 12px !important; }
   .rt__grp--r { text-align: right; padding-right: 6px !important; } .rt__grp--r.rt__grp--last { padding-right: 12px !important; } /* одноколоночные группы — по краю сумм */ .rt__tot--last { padding-right: 12px !important; }
@@ -462,14 +466,18 @@
   .cj__hint { color: #8991a9; /* @label_text-color */ margin-top: -2px; }
   .cj__hint ul { margin: 2px 0 0; padding-left: 18px; }
   /* общая сетка списка: колонка текста по самому длинному тексту, сумма сразу за ней; суммы внутри списка — на одной вертикали */
-  .cj__pays { margin-top: 4px; display: grid; grid-template-columns: max-content auto; justify-content: start; column-gap: 12px; }
+  .cj__pays { margin-top: 4px; display: grid; grid-template-columns: 16px max-content auto; justify-content: start; column-gap: 12px; row-gap: 6px; }   /* чекбокс, текст, сумма; между платежами — отступ */
   /* сумма — отдельной колонкой справа, назначение под ней не заходит */
   .cj__pay { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; position: relative; z-index: 0; cursor: pointer; }   /* строка платежа — своя подсетка, чтобы был свой ховер */
   .cj__pays > .cj__pay > div { padding: 3px 0; cursor: pointer; }
-  .cj__pay-txt, .cj__pay-name { max-width: 440px; }   /* длинное назначение обрезаем, чтобы сумма не уезжала */
-  .cj__pay-sum { grid-column: 2; text-align: right; color: #999; /* @unaccented_text-color */ white-space: nowrap; }
-  .cj__pay-txt { grid-column: 1; }
-  .cj__pay-name { grid-column: 1; color: #000; }   /* плательщик над назначением, сумма — в его строке */
+  .cj__pay-txt, .cj__pay-name { max-width: 440px; }
+  /* чекбокс у платежа / документа: по умолчанию отмечены все, действие применяется к отмеченным (счетчик в ссылке) */
+  .cj__pays > .cj__pay > .cj__cb { grid-column: 1; grid-row: 1; align-self: start; margin-top: 5px; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #8991a9; border-radius: 3px; background: #fff; cursor: pointer; padding: 0; }
+  .cj__pays > .cj__pay > .cj__cb.is-on { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23313e78' stroke-width='1.8'/%3E%3C/svg%3E") center/14px no-repeat; }
+  .cj__rec.is-done .cj__cb, .cj__rec.is-ign .cj__cb { opacity: .4; pointer-events: none; }   /* длинное назначение обрезаем, чтобы сумма не уезжала */
+  .cj__pay-sum { grid-column: 3; text-align: right; color: #999; /* @unaccented_text-color */ white-space: nowrap; }
+  .cj__pay-txt { grid-column: 2; }
+  .cj__pay-name { grid-column: 2; color: #000; }   /* плательщик над назначением, сумма — в его строке */
   /* плательщик и назначение — плотно, как в варианте «Сверка»: назначение 12/15 сразу под плательщиком */
   .cj__pays > .cj__pay > .cj__pay-name, .cj__pays > .cj__pay > .cj__pay-name + .cj__pay-sum { padding: 4px 0 0; }
   .cj__pays > .cj__pay > .cj__pay-name ~ .cj__pay-txt { padding: 0 0 4px; font-size: 12px; line-height: 15px; }
@@ -480,7 +488,7 @@
   .cj__pay-txt--d > span:last-child { overflow: hidden; text-overflow: ellipsis; }
   .cj__pay-txt--d .cj__doc-date { flex: none; }
   /* документы под записью: дата (красная — не проведен), тип документа, точка продаж; сумма — в той же колонке, что у платежей */
-  .cj__doc-txt { grid-column: 1; display: flex; gap: 8px; white-space: nowrap; overflow: hidden; }
+  .cj__doc-txt { grid-column: 2; display: flex; gap: 8px; white-space: nowrap; overflow: hidden; }
   .cj__doc-date { color: #000; min-width: 48px; }
   .cj__doc-type { color: #313e78; font-weight: 600; }
   .cj__doc-place { color: #999; /* @unaccented_text-color */ overflow: hidden; text-overflow: ellipsis; }
@@ -691,10 +699,10 @@ const DL = (t) => `<a data-toast="Список документов — в де�
 // дата, совпадающая с датой предыдущей строки, не повторяется (место под нее остается)
 const sameDate = (list, i, k) => i > 0 && list[i - 1][k] === list[i][k];
 const PAYS = (list) => Object.assign(new String(`<div class="cj__pays">${list.map(([n, sum, t, d], i) => { const [r, k] = sum.split('.'); const S = `<div class="cj__pay-sum">${r}<small>.${k}</small></div>`;   // сумма — в строке плательщика, а без него — в строке назначения (порядок важен для сетки)
-  return `<div class="cj__pay" data-toast="Открыт платеж">${n ? `<div class="cj__pay-name">${n}</div>` : ''}${n ? S : ''}${d ? `<div class="cj__pay-txt cj__pay-txt--d"><span class="cj__doc-date">${sameDate(list, i, 3) ? '' : d}</span><span>${t}</span></div>` : `<div class="cj__pay-txt">${t}</div>`}${n ? '' : S}</div>`; }).join('')}</div>`), { list, kind: 'pay' });
+  return `<div class="cj__pay" data-toast="Открыт платеж"><i class="cj__cb" data-cbi="${i}"></i>${n ? `<div class="cj__pay-name">${n}</div>` : ''}${n ? S : ''}${d ? `<div class="cj__pay-txt cj__pay-txt--d"><span class="cj__doc-date">${sameDate(list, i, 3) ? '' : d}</span><span>${t}</span></div>` : `<div class="cj__pay-txt">${t}</div>`}${n ? '' : S}</div>`; }).join('')}</div>`), { list, kind: 'pay' });
 // список документов в записи журнала: дата, тип, точка продаж, сумма справа
 const DOCS = (list) => Object.assign(new String(`<div class="cj__pays">${list.map(([d, type, place, sum], i) => { const [r, k] = sum.split('.');
-  return `<div class="cj__pay" data-toast="Открыт документ"><div class="cj__doc-txt"><span class="cj__doc-date">${sameDate(list, i, 0) ? '' : d}</span><span class="cj__doc-type">${type}</span><span class="cj__doc-place">${place}</span></div><div class="cj__pay-sum">${r}<small>.${k}</small></div></div>`; }).join('')}</div>`), { list, kind: 'doc' });
+  return `<div class="cj__pay" data-toast="Открыт документ"><i class="cj__cb" data-cbi="${i}"></i><div class="cj__doc-txt"><span class="cj__doc-date">${sameDate(list, i, 0) ? '' : d}</span><span class="cj__doc-type">${type}</span><span class="cj__doc-place">${place}</span></div><div class="cj__pay-sum">${r}<small>.${k}</small></div></div>`; }).join('')}</div>`), { list, kind: 'doc' });
 const ISSUES = [
   { id: 'late', row: 2, step: 2, lvl: 'err', text: 'Договор добавлен позже, чем начались оплаты',
     hint: 'Договор создан 10 ноября, а чеки картой есть с 1 ноября. Создайте «Выручки розницы» за эти смены',
@@ -747,7 +755,7 @@ const ISSUES = [
     hint: 'Первая операция по договору — поступление от банка. Если на дату перехода в Saby эквайер еще не перечислил часть денег, введите эту сумму',
     btns: [['Ввести остатки', 'Доп. маршрут «Ввести начальные остатки»']] },
 ];
-const CHK0 = () => ({ st: 'off', open: true, low: false, sel: -1, prog: 0, done: new Set(), ign: new Set(), closed: new Set(['tips']), rechk: new Set() });   // узел общих рекомендаций по умолчанию свернут
+const CHK0 = () => ({ st: 'off', open: true, low: false, sel: -1, prog: 0, done: new Set(), ign: new Set(), closed: new Set(['tips']), rechk: new Set(), unc: new Set() });   // узел общих рекомендаций по умолчанию свернут
 let chk = CHK0(), runTimer;
 /* Варианты вида кнопки «Найти расхождения» — переключаются на панели у сценария «До проверки» */
 // варианты сценария «Типовое»: узлы отчета (компании) свернуты / развернуты; по умолчанию — свернуты
@@ -782,10 +790,12 @@ const recIcon = (x) => chk.done.has(x.id) ? SVG.ok : x.lvl === 'warn' ? SVG.aler
 const rec = (x) => {
   const i = ORDER().indexOf(x);
   const cls = (chk.sel === i ? ' is-sel' : '') + (chk.done.has(x.id) ? ' is-done' : '') + (chk.ign.has(x.id) ? ' is-ign' : '');
+  const L = x.hint && x.hint.list, on = (k) => !chk.unc.has(`${x.id}:${k}`), nOn = L ? L.filter((_, k) => on(k)).length : 0;
+  const hint = String(x.hint).replace(/<i class="cj__cb" data-cbi="(\d+)"><\/i>/g, (_, k) => `<i class="cj__cb${on(+k) ? ' is-on' : ''}" data-cb="${x.id}:${k}" title="${on(+k) ? 'Снять отметку' : 'Отметить'}"></i>`);
   return `<div class="cj__rec${cls}"><span class="cj__ic">${recIcon(x)}</span>
-    <div class="cj__txt"><div class="cj__main" data-issue="${i}">${x.text}${x.btns.length ? `<span class="cj__acts">${x.btns.map(([t, m, k]) => { const lbl = t[0].toLowerCase() + t.slice(1);   // действие — ссылкой, с маленькой буквы
+    <div class="cj__txt"><div class="cj__main" data-issue="${i}">${x.text}${x.btns.length ? `<span class="cj__acts">${x.btns.map(([t, m, k]) => { const lbl = (t[0].toLowerCase() + t.slice(1)).replace(/\(\d+\)/, L ? `(${nOn})` : '$&');   // действие — ссылкой, с маленькой буквы; в скобках — число отмеченных
         return k === 'skip' ? `<button class="cj__link" type="button" data-ign="${x.id}">${lbl}</button>` : `<button class="cj__link" type="button" data-fix="${x.id}" data-msg="${m}">${lbl}</button>`; }).join('')}</span>` : ''}</div>
-      <div class="cj__hint">${x.hint}</div></div>
+      <div class="cj__hint">${hint}</div></div>
     <span class="cj__eye" data-ign="${x.id}" title="${chk.ign.has(x.id) ? 'Учитывать' : 'Не учитывать'}">${SVG.eye}</span></div>`;
 };
 const cjTree0 = () => {
@@ -988,6 +998,7 @@ function render(id) {
 stage.addEventListener('click', (e) => {
   const on = (a) => e.target.closest(`[${a}]`);
   let el;
+  if ((el = on('data-cb'))) { const k = el.dataset.cb; chk.unc.has(k) ? chk.unc.delete(k) : chk.unc.add(k); drawReport(); return; }   // чекбокс платежа
   if ((el = on('data-fix'))) { toast(el.dataset.msg); const id = el.dataset.fix; [id, ...(FIX[id]?.also || [])].forEach(x => chk.done.add(x));
     const x = ISSUES.find(i => i.id === id), co = x && x.step === 0 ? coOf(x.row) : null;   // договоры исправлены — повторяем проверку, показываем ошибки по договору
     if (co != null && ISS().filter(i => coOf(i.row) === co && i.step === 0).every(i => chk.done.has(i.id))) {
