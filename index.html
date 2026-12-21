@@ -742,6 +742,9 @@ const ISSUES = [
 const CHK0 = () => ({ st: 'off', open: true, low: false, sel: -1, prog: 0, done: new Set(), ign: new Set(), closed: new Set(['tips']), rechk: new Set() });   // узел общих рекомендаций по умолчанию свернут
 let chk = CHK0(), runTimer;
 /* Варианты вида кнопки «Найти расхождения» — переключаются на панели у сценария «До проверки» */
+// варианты сценария «Типовое»: узлы отчета (компании) свернуты / развернуты; по умолчанию — свернуты
+const TYPE_VARS = { 'тип_свернуты': { title: 'Узлы свернуты', closed: true }, 'тип_развернуты': { title: 'Узлы развернуты', closed: false } };
+let TYPE_CLOSED = false;
 const BTN_VARS = {
   'кн_primary_обводка': { title: 'Оранжевая кнопка', cls: 'rep__check--po-primary', near: 1, lupa: 1 },
   'кн_secondary_обводка': { title: 'Синяя кнопка', cls: 'rep__check--po-secondary', near: 1, lupa: 1 },
@@ -963,6 +966,7 @@ function toast(msg) {
 let frame;
 function render(id) {
   if (BTN_VARS[id]) { BTN = id; id = 'чек_старт'; }
+  TYPE_CLOSED = id === 'чек_старт' || !!TYPE_VARS[id]?.closed; if (TYPE_VARS[id]) id = 'чек_старт';   // «Типовое» без варианта — узлы свернуты
   pageEl.innerHTML = paymentsPage();
   clearInterval(runTimer);
   chk = Object.assign(CHK0(), CHECK_SCN[id] ? CHECK_SCN[id]() : {});
@@ -970,7 +974,7 @@ function render(id) {
   PERIOD = ORG_SCN[id] ? 'Весь период' : 'Ноябрь’26'; SCN = id;
   const mode = REPORTS[id] || (CHECK_SCN[id] && 'contracts');
   repEl.hidden = !mode;
-  if (mode) { repMode = mode; repActive = -1; grpClosed.clear(); repEl.innerHTML = ''; drawReport();   // новый сценарий — прокрутка с нуля
+  if (mode) { repMode = mode; repActive = -1; grpClosed.clear(); if (TYPE_CLOSED) VIS().forEach(([, g]) => grpClosed.add(g)); repEl.innerHTML = ''; drawReport();   // новый сценарий — прокрутка с нуля
  if (chk.sel >= 0) selectIssue(chk.sel); }
 }
 stage.addEventListener('click', (e) => {
@@ -1012,7 +1016,7 @@ frame = DemoFrame.mount({
       { id: 'чек_1орг_2дог', title: 'Одна организация, два договора' },
       { id: 'чек_нет_договора', title: 'Не создан договор' },
       { id: 'чек_неверный_договор', title: 'Неверный договор в поступлениях' },
-      { id: 'чек_старт', title: 'Типовое', variants: Object.entries(BTN_VARS).map(([id, v]) => ({ id, title: v.title })) },
+      { id: 'чек_старт', title: 'Типовое', variants: Object.entries(TYPE_VARS).map(([id, v]) => ({ id, title: v.title })) },   // кнопка — оранжевая (варианты кнопки убраны с панели)
       { id: 'чек_идет', title: 'Идет проверка' },
       { id: 'чек_ошибки', title: 'Найдены ошибки' },
       { id: 'чек_часть', title: 'Часть исправлена' },
