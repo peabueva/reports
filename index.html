@@ -429,7 +429,7 @@
   .cj__arr--next::before { transform: rotate(-45deg); margin: 0 4px 0 0; }
   .cj__arr.is-ro { opacity: .3; cursor: default; }
   .cj__body { flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0 8px 8px; background: #fff; border-radius: 12px; padding: 5px 0 8px; font-size: 14px; line-height: 19px; }
-  .cj__node { height: 37px; display: flex; align-items: center; padding-left: 4px; cursor: pointer; }
+  .cj__node { height: 30px;   /* стандарт: высота строки узла 30 (размер M) */ display: flex; align-items: center; padding-left: 4px; cursor: pointer; }
   .cj__node i { width: 30px; display: flex; justify-content: center; }
   .cj__node i::before { content: ""; width: 7px; height: 7px; border: solid #8991a9; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
   .cj__node.is-open i::before { transform: rotate(45deg); margin-top: -4px; }
@@ -479,12 +479,12 @@
   .cj__doc-place { color: #999; /* @unaccented_text-color */ overflow: hidden; text-overflow: ellipsis; }
   /* действия — ui-kit Button, вид link, style link: текст без отступов, при наведении темнее и с подчеркиванием; стоят в строке после текста ошибки */
   .cj__acts { margin-left: 8px; display: inline-flex; gap: 12px; }
-  .cj__link { padding: 0; border: 0; background: none; font: inherit; color: #2562aa; /* --text-link_text-color */ cursor: pointer; }
-  .cj__link:hover { color: #153f6f; /* --text-link_hover_text-color */ text-decoration: underline; }
+  .cj__link { padding: 0; border: 0; background: none; font: inherit; color: #313e78; /* стандарт: стиль Secondary */ text-decoration: underline; /* постоянное подчеркивание */ cursor: pointer; }
+  .cj__link:hover { color: #1e5391; /* --text-secondary_hover_text-color */ }
   .cj__eye { width: 24px; height: 19px; flex: none; display: flex; align-items: center; justify-content: center; color: #8991a9; opacity: 0; }
   .cj__eye svg { width: 16px; height: 16px; }
   .cj__rec:hover .cj__eye, .cj__rec.is-ign .cj__eye { opacity: 1; }
-  .cj__rec.is-ign .cj__main, .cj__rec.is-done .cj__main { color: #8991a9; text-decoration: line-through; text-decoration-color: #000; }
+  .cj__rec.is-ign .cj__main, .cj__rec.is-done .cj__main { color: #8991a9; text-decoration: line-through; /* стандарт: перечеркивание в цвет текста */ }
   .cj__rec.is-done .cj__acts, .cj__rec.is-ign .cj__acts { display: none; }
   .cj__rec.is-done .cj__eye { display: none; }
   /* выполняется проверка: шаги маршрута как этапы проверки */
@@ -767,7 +767,7 @@ function cjState() {
   if (act.some(x => x.lvl === 'err')) return { cls: '', ic: `<span class="cj__ic24">${SVG.fire}</span>`, title: 'Найденные ошибки', cnt: act.length };
   return { cls: 'cj--warn', ic: `<span class="cj__ic24">${SVG.alert.replace('16 16', '16 16')}</span>`, title: 'Найденные предупреждения', cnt: act.length };
 }
-const recIcon = (x) => chk.done.has(x.id) ? SVG.ok : x.lvl === 'warn' ? SVG.alert : '';   // у ошибки иконку не выводим (место оставляем, чтобы текст не сдвигался)
+const recIcon = (x) => chk.done.has(x.id) ? SVG.ok : x.lvl === 'warn' ? SVG.alert : SVG.fire;   // стандарт: иконка у записи всегда; игнорируемая — иконка не меняется, исправленная — галка
 const rec = (x) => {
   const i = ORDER().indexOf(x);
   const cls = (chk.sel === i ? ' is-sel' : '') + (chk.done.has(x.id) ? ' is-done' : '') + (chk.ign.has(x.id) ? ' is-ign' : '');
@@ -786,13 +786,17 @@ const cjTree0 = () => {
   const node = (k, name, items, cls, body) => { const open = !chk.closed.has(String(k)); const n = items.filter(isActive).length;
     return `<div class="cj__node${cls}${open ? ' is-open' : ''}${n ? '' : ' is-clean'}" data-node="${k}"><i></i><b>${name}</b><em>${n || '✓'}</em></div>${open ? body() : ''}`; };
   const leaf = (g, cls) => node(g.k, g.name, g.items, cls, () => g.items.map(rec).join(''));
-  if (repMode !== 'contracts') return groups.map(g => leaf(g, '')).join('');
-  if (FLAT()) return groups.map(g => leaf(g, '')).join('');   // одна организация — узлы договоров без компании
+  // стандарт: узлы свернуты, раскрыт только первый узел до конечного листа (один раз на проверку; дальше — как открыл пользователь)
+  const initClosed = (keys) => { if (chk.treeInit) return; chk.treeInit = true; const r = chk.sel >= 0 ? ORDER()[chk.sel]?.row : null, keep = r == null ? [] : [String(r), 'c' + COMPANIES.findIndex(([, , ids]) => ids.includes(r))];   // ветку выбранной ошибки не сворачиваем
+    keys.slice(1).map(String).filter(k => !keep.includes(k)).forEach(k => chk.closed.add(k)); };
+  if (repMode !== 'contracts' || FLAT()) { initClosed(groups.map(g => g.k)); return groups.map(g => leaf(g, '')).join(''); }   // одна организация — узлы договоров без компании
   // иерархия как в отчете: компания → договор → ошибки
   const out = []; let cur = null;
   groups.forEach(g => { const ci = g.k === 'common' ? -1 : COMPANIES.findIndex(([, , ids]) => ids.includes(g.k));
     if (ci < 0) { out.push(g); cur = null; return; }
     if (!cur || cur.ci !== ci) out.push(cur = { ci, list: [] }); cur.list.push(g); });
+  initClosed(out.flatMap(o => o.ci === undefined ? [o.k] : COMPANIES[o.ci][2].length === 1 ? [o.list[0].k] : ['c' + o.ci, ...o.list.map(g => g.k)]).filter((k, i, a) => {
+    if (i === 0) return true; const first = out[0]; return !(first.ci !== undefined && COMPANIES[first.ci][2].length > 1 && k === first.list[0].k); }));   // у первой компании раскрыт и первый договор
   return out.map(o => o.ci === undefined ? leaf(o, '')
     : COMPANIES[o.ci][2].length === 1 ? leaf(ORG != null ? o.list[0] : { ...o.list[0], name: `${COMPANIES[o.ci][0]}, ${o.list[0].name}` }, '')   // организация в отборе — пишем только договор   // у компании один договор — одним узлом через запятую
     : node('c' + o.ci, COMPANIES[o.ci][0], o.list.flatMap(g => g.items), '', () => o.list.map(g => leaf(g, ' cj__node--sub')).join(''))).join('');
@@ -828,11 +832,11 @@ const journal = () => {
   if (chk.st === 'off' || chk.st === 'start') return '';
   const s = cjState(), list = chk.st === 'found';
   const order = ORDER(), n = order.length;
-  const arrows = list && s.cnt && n > 1 ?   /* одна ошибка — стрелки не нужны */ `<span class="cj__arr cj__arr--prev${chk.sel <= 0 ? ' is-ro' : ''}" data-nav="-1" title="Предыдущая"></span><span class="cj__arr cj__arr--next${chk.sel >= n - 1 ? ' is-ro' : ''}" data-nav="1" title="Следующая"></span>` : '';
+  const arrows = list && s.cnt ?   /* стандарт: стрелки не скрываем, на краях списка — readonly */ `<span class="cj__arr cj__arr--prev${chk.sel <= 0 ? ' is-ro' : ''}" data-nav="-1" title="Предыдущая"></span><span class="cj__arr cj__arr--next${chk.sel >= n - 1 ? ' is-ro' : ''}" data-nav="1" title="Следующая"></span>` : '';
   if (!chk.open) {
     const cur = list && chk.sel >= 0 ? order[chk.sel] : null;
     return `<div class="cj-mini ${s.cls}" data-expand>${cur ? `${s.ic}<span class="cj-mini__txt">${cur.text.replace(/<[^>]+>/g, '')}</span>`
-      : `${s.ic}<span class="cj__title">${s.title}</span>${s.cnt ? `<span class="cj__cnt">${s.cnt}</span>` : ''}`}${arrows}</div>`;
+      : `${s.ic}<span class="cj__title">${s.title}</span>${s.cnt ? `<span class="cj__cnt">${s.cnt}</span>` : ''}${chk.st === 'run' ? '' : `<span class="cj__date">25 ноя'26 15:30</span>`}`}${cur ? arrows : list && s.cnt ? '<span class="cj__arr cj__arr--next" data-nav="1" title="Следующая"></span>' : ''}</div>`;   // стандарт: до листания — заголовок, счетчик, дата и одна стрелка «вперед»; после — текст ошибки и две стрелки
   }
   const date = chk.st === 'run' ? '' : `<span class="cj__date">25 ноя'26 15:30</span><span class="cj__re" title="Перепроверить" data-recheck>&#xE62C;</span>`;
   const body = chk.st === 'run' ? cjRun() : chk.st === 'ok' ? cjEmpty() : chk.st === 'nocause' ? cjNoCause() : cjTree();
@@ -853,7 +857,7 @@ function selectIssue(i) {
   { const r = order[i].row; const g = COMPANIES.findIndex(([, , ids]) => ids.includes(r)); if (g >= 0) { grpClosed.delete(g); chk.closed.delete('c' + g); } chk.closed.delete(String(r ?? 'common')); }
   chk.sel = i; const x = order[i]; repActive = x.row ?? -1; drawReport();
   const r = repEl.querySelector(`.rt__row[data-row="${repActive}"] > div`);   // подскролл сущности в отчете
-  if (r) { const b = repEl.querySelector('.rep__body'); b.scrollTop = Math.max(0, r.offsetTop - 120); }
+  if (r) { const b = repEl.querySelector('.rep__body'); b.scrollTop = Math.max(0, r.offsetTop - 200); }   // стандарт: отступ 200 px до верхней границы
   // прокручиваем только список журнала: scrollIntoView сдвигал всю панель отчета и рамку демо
   const list = repEl.querySelector('.cj__body'), cur = repEl.querySelector('.cj__rec.is-sel');
   if (list && cur) {
