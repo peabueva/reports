@@ -435,7 +435,7 @@
   .cj__arr--next::before { transform: rotate(-45deg); margin: 0 3px 0 0; }
   .cj__arr.is-ro { opacity: .3; cursor: default; }
   .cj__body { flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0 8px 8px; background: #fff; border-radius: 12px; padding: 8px 0; font-size: 14px; line-height: 19px; }
-  .cj__node { height: 31px; font-size: 15px;   /* высота строк журнала — 31 px (по просьбе Полины) */ display: flex; align-items: center; padding-left: 4px; cursor: pointer; }
+  .cj__node { height: 27px; font-size: 15px;   /* однострочные строки журнала — 27 px */ display: flex; align-items: center; padding-left: 4px; cursor: pointer; }
   .cj__node i { width: 30px; display: flex; justify-content: center; }
   .cj__node i::before { content: ""; width: 7px; height: 7px; border: solid #8991a9; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
   .cj__node.is-open i::before { transform: rotate(45deg); margin-top: -4px; }
@@ -468,22 +468,22 @@
   .cj__rec--text .cj__main::before { display: none; }
   .cj__rec--text .cj__txt:hover::before { background: #f5f7fa; } .cj__rec--text.is-sel .cj__txt::before { background: #fff4f3; }
   .cj__rec--text.is-sel::after { height: auto; bottom: 4px; }   /* красная метка — тоже на всю высоту */
-  .cj__rec.is-sel::after { content: ""; position: absolute; left: 0; top: 4px; height: 22px; width: 3px; border-radius: 0 2px 2px 0; background: #c2140a; z-index: 1; }
-  .cj__ic { width: 16px; height: 31px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #c2140a; /* @danger_icon-color */ }
+  .cj__rec.is-sel::after { content: ""; position: absolute; left: 0; top: 3px; height: 21px; width: 3px; border-radius: 0 2px 2px 0; background: #c2140a; z-index: 1; }
+  .cj__ic { width: 16px; height: 27px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #c2140a; /* @danger_icon-color */ }
   .cj__ic svg { width: 16px; height: 16px; }
   .cj__txt { flex: 1 1 0; min-width: 0; }
-  .cj__main { color: #000; font-size: 14px; font-weight: 600; min-height: 31px; padding: 6px 0; line-height: 19px; box-sizing: border-box; }   /* строка ошибки — 31 px, как строка узла */
+  .cj__main { color: #000; font-size: 14px; font-weight: 600; min-height: 27px; padding: 4px 0; line-height: 19px; box-sizing: border-box; }   /* строка ошибки — 27 px, как строка узла */
   .cj__main a, .cj__hint a { color: inherit; text-decoration: underline; cursor: pointer; }
   .cj__hint { color: #8991a9; /* @label_text-color */ margin-top: -2px; }
   .cj__hint ul { margin: 2px 0 0; padding-left: 18px; }
   /* общая сетка списка: колонка текста по самому длинному тексту, сумма сразу за ней; суммы внутри списка — на одной вертикали */
-  .cj__pays { margin-top: 4px; display: grid; grid-template-columns: 20px max-content auto; justify-content: start; column-gap: 0; row-gap: 0; }   /* чекбокс 20 + 4 = 24 px до текста, текст, сумма; строка платежа — 31 px */
+  .cj__pays { margin-top: 4px; display: grid; grid-template-columns: 20px max-content auto; justify-content: start; column-gap: 0; row-gap: 0; }   /* чекбокс 20 + 4 = 24 px до текста, текст, сумма; строка платежа — 27 px */
   /* сумма — отдельной колонкой справа, назначение под ней не заходит */
   .cj__pay { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; position: relative; z-index: 0; cursor: pointer; }   /* строка платежа — своя подсетка, чтобы был свой ховер */
-  .cj__pays > .cj__pay > div { padding: 6px 0; line-height: 19px; cursor: pointer; }
+  .cj__pays > .cj__pay > div { padding: 4px 0; line-height: 19px; cursor: pointer; }
   .cj__pay-txt, .cj__pay-name { max-width: 440px; }
   /* чекбокс у платежа / документа: по умолчанию отмечены все, действие применяется к отмеченным (счетчик в ссылке) */
-  .cj__pays > .cj__pay > .cj__cb { grid-column: 1; grid-row: 1; align-self: start; margin-top: 8.5px; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #c6cbd3; /* как в макете «Расчеты по эквайрингу» */ border-radius: 3px; background: #fff; cursor: pointer; padding: 0; opacity: 0; }
+  .cj__pays > .cj__pay > .cj__cb { grid-column: 1; grid-row: 1; align-self: start; margin-top: 6.5px; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #c6cbd3; /* как в макете «Расчеты по эквайрингу» */ border-radius: 3px; background: #fff; cursor: pointer; padding: 0; opacity: 0; }
   .cj__pays > .cj__pay:hover > .cj__cb, .cj__pays > .cj__pay > .cj__cb.is-on { opacity: 1; }   /* чекбокс — по ховеру на платеж; отмеченный виден всегда */
   .cj__pays > .cj__pay > .cj__cb.is-on { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23313e78' stroke-width='1.8'/%3E%3C/svg%3E") center/12px no-repeat; }
   .cj__rec.is-done .cj__cb, .cj__rec.is-ign .cj__cb { opacity: .4; pointer-events: none; }   /* длинное назначение обрезаем, чтобы сумма не уезжала */
@@ -491,14 +491,15 @@
   .cj__pay-txt { grid-column: 2; margin-left: 4px; }
   .cj__pay-name { grid-column: 2; margin-left: 4px; color: #000; }   /* плательщик над назначением, сумма — в его строке */
   /* плательщик и назначение — плотно, как в варианте «Сверка»: назначение 12/15 сразу под плательщиком */
-  .cj__pays > .cj__pay > .cj__pay-name, .cj__pays > .cj__pay > .cj__pay-name + .cj__pay-sum { padding: 6px 0 0; }
-  .cj__pays > .cj__pay > .cj__pay-name ~ .cj__pay-txt { padding: 0 0 6px; font-size: 12px; line-height: 15px; }
+  .cj__pays > .cj__pay > .cj__pay-name, .cj__pays > .cj__pay > .cj__pay-name + .cj__pay-sum { padding: 4px 0 0; }
+  .cj__pays > .cj__pay > .cj__pay-name ~ .cj__pay-txt { padding: 0 0 4px; font-size: 12px; line-height: 15px; }
   .cj__rec.is-done .cj__pay-sum { color: #000; /* платежи проведены — сумма обычным цветом, как у проведенного документа */ } .cj__pay-sum small { font-size: 12px; color: #ccc; /* @readonly_text-color */ }
   .cj__pay-txt { color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* платеж с датой: дата черным, как у документов; назначение обрезается многоточием */
   .cj__pay-txt--d { display: flex; gap: 8px; }
   .cj__pay-txt--d > span:last-child { overflow: hidden; text-overflow: ellipsis; }
   .cj__pay-txt--d .cj__doc-date { flex: none; }
+  .cj__pay-txt--d > span { height: 19px; } .cj__pay-sum small { line-height: 1; }   /* без лишнего пикселя: строка ровно 27 px */
   /* документы под записью: дата (красная — не проведен), тип документа, точка продаж; сумма — в той же колонке, что у платежей */
   .cj__doc-txt { grid-column: 2; margin-left: 4px; display: flex; gap: 8px; white-space: nowrap; overflow: hidden; }
   .cj__doc-date { color: #000; min-width: 48px; }
@@ -508,7 +509,7 @@
   .cj__acts { font-weight: 400; margin-left: 8px; display: inline-flex; gap: 12px; }
   .cj__link { padding: 0; border: 0; background: none; font: inherit; color: #313e78; /* стандарт: стиль Secondary */ text-decoration: underline; /* постоянное подчеркивание */ cursor: pointer; }
   .cj__link:hover { color: #1e5391; /* --text-secondary_hover_text-color */ }
-  .cj__eye { width: 24px; height: 31px; flex: none; display: flex; align-items: center; justify-content: center; color: #8991a9; opacity: 0; }
+  .cj__eye { width: 24px; height: 27px; flex: none; display: flex; align-items: center; justify-content: center; color: #8991a9; opacity: 0; }
   .cj__eye svg { width: 16px; height: 16px; }
   .cj__rec:hover .cj__eye, .cj__rec.is-ign .cj__eye { opacity: 1; }
   .cj__rec.is-ign .cj__main, .cj__rec.is-done .cj__main { color: #8991a9; text-decoration: line-through; /* стандарт: перечеркивание в цвет текста */ }
