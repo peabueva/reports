@@ -488,16 +488,17 @@
   .cj__rec.is-done .cj__acts, .cj__rec.is-ign .cj__acts { display: none; }
   .cj__rec.is-done .cj__eye { display: none; }
   /* выполняется проверка: шаги маршрута как этапы проверки */
-  .cj-run { display: flex; align-items: center; gap: 32px; padding: 16px 24px 16px 72px; }
-  .cj-run__img { height: 170px; flex: none; }
-  .cj-run__txt { flex: 1; min-width: 0; max-width: 360px; }
-  .cj-run__now { font-size: 18px; color: #8991a9; margin-bottom: 8px; }   /* фаза проверки — этап */
-  .cj-run p { margin: 0 0 16px; color: #8991a9; font-size: 13px; line-height: 17px; }
-  .cj-run__prog { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-  .cj-run__pct { color: #f6733c; min-width: 30px; } .cj-run__time { color: #8991a9; }
-  .cj-run__bar { flex: 1; height: 3px; border-radius: 2px; background: #e7e9e9; /* @pale_color */ overflow: hidden; }
+  /* стандарт: пустое представление, шаблон 1, размер M — блок по центру, персонаж слева; цвета сняты с макета стандарта */
+  .cj-run { display: flex; align-items: center; justify-content: center; gap: 64px; padding: 24px; }
+  .cj-run__img { height: 200px; flex: none; }
+  .cj-run__txt { width: 420px; flex: none; }
+  .cj-run__now { font-size: 20px; line-height: 26px; color: #aab0c1; margin-bottom: 12px; }   /* фаза проверки — текущий этап */
+  .cj-run p { margin: 0 0 28px; color: #aab0c1; font-size: 14px; line-height: 20px; }
+  .cj-run__prog { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .cj-run__pct { color: #cc3d00; min-width: 34px; } .cj-run__time { color: #999; /* @unaccented_text-color */ }
+  .cj-run__bar { flex: 1; height: 3px; border-radius: 2px; background: #f5f5f5; /* @pale_color */ overflow: hidden; }
   .cj-run__bar i { display: block; height: 100%; background: #f6733c; /* @primary_color */ transition: width .4s; }
-  .cj-run__found { margin-top: 10px; color: #c2140a; font-size: 13px; } .cj-run__found a { color: #2562aa; margin-left: 8px; cursor: pointer; } .cj-run__found a:hover { text-decoration: underline; }
+  .cj-run__found { margin-top: 20px; color: #cc3d00; font-size: 14px; } .cj-run__found a { color: #2562aa; /* @link_text-color */ margin-left: 12px; cursor: pointer; } .cj-run__found a:hover { text-decoration: underline; }
   /* пустое представление «Ошибок нет» */
   .cj-empty { height: 100%; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 0 24px; color: #000; }
   .cj-empty svg { width: 96px; height: 96px; flex: none; }
