@@ -466,14 +466,14 @@
   .cj__hint { color: #8991a9; /* @label_text-color */ margin-top: -2px; }
   .cj__hint ul { margin: 2px 0 0; padding-left: 18px; }
   /* общая сетка списка: колонка текста по самому длинному тексту, сумма сразу за ней; суммы внутри списка — на одной вертикали */
-  .cj__pays { margin-top: 4px; display: grid; grid-template-columns: 16px max-content auto; justify-content: start; column-gap: 12px; row-gap: 6px; }   /* чекбокс, текст, сумма; между платежами — отступ */
+  .cj__pays { margin-top: 4px; display: grid; grid-template-columns: 14px max-content auto; justify-content: start; column-gap: 12px; row-gap: 6px; }   /* чекбокс, текст, сумма; между платежами — отступ */
   /* сумма — отдельной колонкой справа, назначение под ней не заходит */
   .cj__pay { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; position: relative; z-index: 0; cursor: pointer; }   /* строка платежа — своя подсетка, чтобы был свой ховер */
   .cj__pays > .cj__pay > div { padding: 3px 0; cursor: pointer; }
   .cj__pay-txt, .cj__pay-name { max-width: 440px; }
   /* чекбокс у платежа / документа: по умолчанию отмечены все, действие применяется к отмеченным (счетчик в ссылке) */
-  .cj__pays > .cj__pay > .cj__cb { grid-column: 1; grid-row: 1; align-self: start; margin-top: 5px; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid #8991a9; border-radius: 3px; background: #fff; cursor: pointer; padding: 0; }
-  .cj__pays > .cj__pay > .cj__cb.is-on { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23313e78' stroke-width='1.8'/%3E%3C/svg%3E") center/14px no-repeat; }
+  .cj__pays > .cj__pay > .cj__cb { grid-column: 1; grid-row: 1; align-self: start; margin-top: 6px; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #c6cbd3; /* как в макете «Расчеты по эквайрингу» */ border-radius: 3px; background: #fff; cursor: pointer; padding: 0; }
+  .cj__pays > .cj__pay > .cj__cb.is-on { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23313e78' stroke-width='1.8'/%3E%3C/svg%3E") center/12px no-repeat; }
   .cj__rec.is-done .cj__cb, .cj__rec.is-ign .cj__cb { opacity: .4; pointer-events: none; }   /* длинное назначение обрезаем, чтобы сумма не уезжала */
   .cj__pay-sum { grid-column: 3; text-align: right; color: #999; /* @unaccented_text-color */ white-space: nowrap; }
   .cj__pay-txt { grid-column: 2; }
