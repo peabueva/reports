@@ -816,7 +816,7 @@ const tipsList = () => TIPS.map(([t, h]) => `<div class="cj__tip"><div class="cj
 // вариант 1: в конце журнала с ошибками — свернутый узел без счетчика
 const tipsNode = () => { const open = !chk.closed.has('tips');
   return `<div class="cj__node cj__node--tips${open ? ' is-open' : ''}" data-node="tips"><i></i><b>Если расхождение осталось</b></div>${open ? `<div class="cj__tips">${tipsList()}</div>` : ''}`; };
-const cjTree = () => cjTree0() + tipsNode();
+const cjTree = () => cjTree0();   // «Если расхождение осталось» — только когда ошибок не нашли, а расхождение есть (сценарий «Причина не найдена»)
 // вариант 2: ошибок не нашли, а расхождение есть
 const cjNoCause = () => { const [name, , , , end] = repRow(visRows()[0]);
   return `<div class="cj__nocause"><p>По договору «${name}» поступлений меньше, чем оплат, на ${fmt(num(end)).replace('.', ',')}, но ошибок в учете мы не нашли. Проверьте другие причины:</p>
