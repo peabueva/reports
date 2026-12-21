@@ -472,7 +472,8 @@
   .cj__pays > .cj__pay > div { padding: 3px 0; cursor: pointer; }
   .cj__pay-txt, .cj__pay-name { max-width: 440px; }
   /* чекбокс у платежа / документа: по умолчанию отмечены все, действие применяется к отмеченным (счетчик в ссылке) */
-  .cj__pays > .cj__pay > .cj__cb { grid-column: 1; grid-row: 1; align-self: start; margin-top: 6px; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #c6cbd3; /* как в макете «Расчеты по эквайрингу» */ border-radius: 3px; background: #fff; cursor: pointer; padding: 0; }
+  .cj__pays > .cj__pay > .cj__cb { grid-column: 1; grid-row: 1; align-self: start; margin-top: 6px; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #c6cbd3; /* как в макете «Расчеты по эквайрингу» */ border-radius: 3px; background: #fff; cursor: pointer; padding: 0; opacity: 0; }
+  .cj__pays > .cj__pay:hover > .cj__cb, .cj__pays > .cj__pay > .cj__cb.is-on { opacity: 1; }   /* чекбокс — по ховеру на платеж; отмеченный виден всегда */
   .cj__pays > .cj__pay > .cj__cb.is-on { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23313e78' stroke-width='1.8'/%3E%3C/svg%3E") center/12px no-repeat; }
   .cj__rec.is-done .cj__cb, .cj__rec.is-ign .cj__cb { opacity: .4; pointer-events: none; }   /* длинное назначение обрезаем, чтобы сумма не уезжала */
   .cj__pay-sum { grid-column: 3; text-align: right; color: #999; /* @unaccented_text-color */ white-space: nowrap; }
@@ -755,7 +756,7 @@ const ISSUES = [
     hint: 'Первая операция по договору — поступление от банка. Если на дату перехода в Saby эквайер еще не перечислил часть денег, введите эту сумму',
     btns: [['Ввести остатки', 'Доп. маршрут «Ввести начальные остатки»']] },
 ];
-const CHK0 = () => ({ st: 'off', open: true, low: false, sel: -1, prog: 0, done: new Set(), ign: new Set(), closed: new Set(['tips']), rechk: new Set(), unc: new Set() });   // узел общих рекомендаций по умолчанию свернут
+const CHK0 = () => ({ st: 'off', open: true, low: false, sel: -1, prog: 0, done: new Set(), ign: new Set(), closed: new Set(['tips']), rechk: new Set(), cbon: new Set() });   // узел общих рекомендаций по умолчанию свернут
 let chk = CHK0(), runTimer;
 /* Варианты вида кнопки «Найти расхождения» — переключаются на панели у сценария «До проверки» */
 // варианты сценария «Типовое»: узлы отчета (компании) свернуты / развернуты; по умолчанию — свернуты
@@ -790,7 +791,7 @@ const recIcon = (x) => chk.done.has(x.id) ? SVG.ok : x.lvl === 'warn' ? SVG.aler
 const rec = (x) => {
   const i = ORDER().indexOf(x);
   const cls = (chk.sel === i ? ' is-sel' : '') + (chk.done.has(x.id) ? ' is-done' : '') + (chk.ign.has(x.id) ? ' is-ign' : '');
-  const L = x.hint && x.hint.list, on = (k) => !chk.unc.has(`${x.id}:${k}`), nOn = L ? L.filter((_, k) => on(k)).length : 0;
+  const L = x.hint && x.hint.list, on = (k) => chk.cbon.has(`${x.id}:${k}`), nOn = L ? (L.filter((_, k) => on(k)).length || L.length) : 0;   // чекбоксы по умолчанию не отмечены; ничего не отмечено — действие на все
   const hint = String(x.hint).replace(/<i class="cj__cb" data-cbi="(\d+)"><\/i>/g, (_, k) => `<i class="cj__cb${on(+k) ? ' is-on' : ''}" data-cb="${x.id}:${k}" title="${on(+k) ? 'Снять отметку' : 'Отметить'}"></i>`);
   return `<div class="cj__rec${cls}"><span class="cj__ic">${recIcon(x)}</span>
     <div class="cj__txt"><div class="cj__main" data-issue="${i}">${x.text}${x.btns.length ? `<span class="cj__acts">${x.btns.map(([t, m, k]) => { const lbl = (t[0].toLowerCase() + t.slice(1)).replace(/\(\d+\)/, L ? `(${nOn})` : '$&');   // действие — ссылкой, с маленькой буквы; в скобках — число отмеченных
@@ -998,7 +999,7 @@ function render(id) {
 stage.addEventListener('click', (e) => {
   const on = (a) => e.target.closest(`[${a}]`);
   let el;
-  if ((el = on('data-cb'))) { const k = el.dataset.cb; chk.unc.has(k) ? chk.unc.delete(k) : chk.unc.add(k); drawReport(); return; }   // чекбокс платежа
+  if ((el = on('data-cb'))) { const k = el.dataset.cb; chk.cbon.has(k) ? chk.cbon.delete(k) : chk.cbon.add(k); drawReport(); return; }   // чекбокс платежа
   if ((el = on('data-fix'))) { toast(el.dataset.msg); const id = el.dataset.fix; [id, ...(FIX[id]?.also || [])].forEach(x => chk.done.add(x));
     const x = ISSUES.find(i => i.id === id), co = x && x.step === 0 ? coOf(x.row) : null;   // договоры исправлены — повторяем проверку, показываем ошибки по договору
     if (co != null && ISS().filter(i => coOf(i.row) === co && i.step === 0).every(i => chk.done.has(i.id))) {
