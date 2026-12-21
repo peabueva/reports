@@ -458,6 +458,12 @@
   .cj__rec .cj__main::before, .cj__pay::before { content: ""; position: absolute; top: 0; bottom: 0; left: -200px; right: -1000px; z-index: -1; }
   .cj__rec .cj__main:hover::before, .cj__pay:hover::before { background: #f5f7fa; }
   .cj__rec.is-sel .cj__main::before { background: #fff4f3; }
+  /* подсказка текстом (без списка) — ховер и выделение на всю высоту записи: причина + подсказка */
+  .cj__rec--text .cj__txt { position: relative; z-index: 0; cursor: pointer; }
+  .cj__rec--text .cj__txt::before { content: ""; position: absolute; top: 0; bottom: -6px; left: -200px; right: -1000px; z-index: -1; }
+  .cj__rec--text .cj__main::before { display: none; }
+  .cj__rec--text .cj__txt:hover::before { background: #f5f7fa; } .cj__rec--text.is-sel .cj__txt::before { background: #fff4f3; }
+  .cj__rec--text.is-sel::after { height: auto; bottom: 4px; }   /* красная метка — тоже на всю высоту */
   .cj__rec.is-sel::after { content: ""; position: absolute; left: 0; top: 4px; height: 22px; width: 3px; border-radius: 0 2px 2px 0; background: #c2140a; z-index: 1; }
   .cj__ic { width: 16px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #c2140a; /* @danger_icon-color */ }
   .cj__ic svg { width: 16px; height: 16px; }
@@ -794,7 +800,7 @@ const rec = (x) => {
   const cls = (chk.sel === i ? ' is-sel' : '') + (chk.done.has(x.id) ? ' is-done' : '') + (chk.ign.has(x.id) ? ' is-ign' : '');
   const L = x.hint && x.hint.list, on = (k) => chk.cbon.has(`${x.id}:${k}`), nOn = L ? (L.filter((_, k) => on(k)).length || L.length) : 0;   // чекбоксы по умолчанию не отмечены; ничего не отмечено — действие на все
   const hint = String(x.hint).replace(/<i class="cj__cb" data-cbi="(\d+)"><\/i>/g, (_, k) => `<i class="cj__cb${on(+k) ? ' is-on' : ''}" data-cb="${x.id}:${k}" title="${on(+k) ? 'Снять отметку' : 'Отметить'}"></i>`);
-  return `<div class="cj__rec${cls}"><span class="cj__ic">${recIcon(x)}</span>
+  return `<div class="cj__rec${cls}${L ? '' : ' cj__rec--text'}"${L ? '' : ` data-issue="${i}"`}><span class="cj__ic">${recIcon(x)}</span>
     <div class="cj__txt"><div class="cj__main" data-issue="${i}">${x.text}${x.btns.length ? `<span class="cj__acts">${x.btns.map(([t, m, k]) => { const lbl = (t[0].toLowerCase() + t.slice(1)).replace(/\(\d+\)/, L ? `(${nOn})` : '$&');   // действие — ссылкой, с маленькой буквы; в скобках — число отмеченных
         return k === 'skip' ? `<button class="cj__link" type="button" data-ign="${x.id}">${lbl}</button>` : `<button class="cj__link" type="button" data-fix="${x.id}" data-msg="${m}">${lbl}</button>`; }).join('')}</span>` : ''}</div>
       <div class="cj__hint">${hint}</div></div>
