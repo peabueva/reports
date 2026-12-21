@@ -432,7 +432,7 @@
   .cj__arr--prev::before { transform: rotate(135deg); margin: 0 0 0 4px; }
   .cj__arr--next::before { transform: rotate(-45deg); margin: 0 4px 0 0; }
   .cj__arr.is-ro { opacity: .3; cursor: default; }
-  .cj__body { flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0 8px 8px; background: #fff; border-radius: 12px; padding: 5px 0 8px; font-size: 14px; line-height: 19px; }
+  .cj__body { flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0 8px 8px; background: #fff; border-radius: 12px; padding: 8px 0; font-size: 14px; line-height: 19px; }
   .cj__node { height: 31px; font-size: 15px;   /* высота строк журнала — 31 px (по просьбе Полины) */ display: flex; align-items: center; padding-left: 4px; cursor: pointer; }
   .cj__node i { width: 30px; display: flex; justify-content: center; }
   .cj__node i::before { content: ""; width: 7px; height: 7px; border: solid #8991a9; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
@@ -449,7 +449,9 @@
   .cj__nocause p { margin: 4px 0 6px; }
   .cj__nocause .cj__tips .cj__tip { padding-left: 0; }
   .cj__help { color: #8991a9; }
-  .cj__flat .cj__rec { padding-left: 12px; }   /* текст ошибки на одной линии с заголовком «Найденные ошибки» */
+  .cj__flat .cj__rec { padding-left: 12px; }
+  .cj__body .cj__rec:last-child { padding-bottom: 0; }   /* отступы сверху и снизу списка — по 8 px */
+  .cj__body .cj__rec--text:last-child .cj__txt::before { bottom: 0; }   /* текст ошибки на одной линии с заголовком «Найденные ошибки» */
   .cj__node--sub ~ .cj__rec { padding-left: 70px; }
   .cj__rec { display: flex; gap: 8px; padding: 0 12px 6px 40px; position: relative; overflow: hidden; }   /* подсветки строк — на всю ширину, лишнее обрезаем */
   .cj__ic, .cj__eye { position: relative; z-index: 1; }
