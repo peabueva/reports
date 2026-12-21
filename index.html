@@ -466,6 +466,9 @@
   .cj__pay-sum { grid-column: 2; text-align: right; color: #999; /* @unaccented_text-color */ white-space: nowrap; }
   .cj__pay-txt { grid-column: 1; }
   .cj__pay-name { grid-column: 1; color: #000; }   /* плательщик над назначением, сумма — в его строке */
+  /* плательщик и назначение — плотно, как в варианте «Сверка»: назначение 12/15 сразу под плательщиком */
+  .cj__pays > .cj__pay > .cj__pay-name, .cj__pays > .cj__pay > .cj__pay-name + .cj__pay-sum { padding: 4px 0 0; }
+  .cj__pays > .cj__pay > .cj__pay-name ~ .cj__pay-txt { padding: 0 0 4px; font-size: 12px; line-height: 15px; }
   .cj__rec.is-done .cj__pay-sum { color: #000; /* платежи проведены — сумма обычным цветом, как у проведенного документа */ } .cj__pay-sum small { font-size: 12px; color: #ccc; /* @readonly_text-color */ }
   .cj__pay-txt { color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* платеж с датой: дата черным, как у документов; назначение обрезается многоточием */
