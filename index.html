@@ -429,7 +429,7 @@
   .cj__arr--next::before { transform: rotate(-45deg); margin: 0 4px 0 0; }
   .cj__arr.is-ro { opacity: .3; cursor: default; }
   .cj__body { flex: 0 1 auto; min-height: 0; overflow: auto; margin: 0 8px 8px; background: #fff; border-radius: 12px; padding: 5px 0 8px; font-size: 14px; line-height: 19px; }
-  .cj__node { height: 30px;   /* стандарт: высота строки узла 30 (размер M) */ display: flex; align-items: center; padding-left: 4px; cursor: pointer; }
+  .cj__node { height: 30px; font-size: 15px;   /* стандарт: высота строки узла 30 (размер M) */ display: flex; align-items: center; padding-left: 4px; cursor: pointer; }
   .cj__node i { width: 30px; display: flex; justify-content: center; }
   .cj__node i::before { content: ""; width: 7px; height: 7px; border: solid #8991a9; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
   .cj__node.is-open i::before { transform: rotate(45deg); margin-top: -4px; }
@@ -453,7 +453,7 @@
   .cj__ic { width: 16px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #c2140a; /* @danger_icon-color */ }
   .cj__ic svg { width: 16px; height: 16px; }
   .cj__txt { flex: 1 1 0; min-width: 0; }
-  .cj__main { color: #000; min-height: 30px; padding: 5.5px 0; box-sizing: border-box; }   /* строка ошибки — высотой как строка узла (30 px) */
+  .cj__main { color: #000; font-size: 15px; min-height: 30px; padding: 5.5px 0; box-sizing: border-box; }   /* строка ошибки — высотой как строка узла (30 px) */
   .cj__main a, .cj__hint a { color: inherit; text-decoration: underline; cursor: pointer; }
   .cj__hint { color: #8991a9; /* @label_text-color */ margin-top: -2px; }
   .cj__hint ul { margin: 2px 0 0; padding-left: 18px; }
