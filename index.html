@@ -446,10 +446,14 @@
   .cj__help { color: #8991a9; }
   .cj__flat .cj__rec { padding-left: 12px; }   /* текст ошибки на одной линии с заголовком «Найденные ошибки» */
   .cj__node--sub ~ .cj__rec { padding-left: 70px; }
-  .cj__rec { display: flex; gap: 8px; padding: 0 12px 6px 40px; cursor: pointer; position: relative; }
-  .cj__rec:hover { background: #f5f7fa; }
-  .cj__rec.is-sel { background: #fff4f3; }
-  .cj__rec.is-sel::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; border-radius: 0 2px 2px 0; background: #c2140a; }
+  .cj__rec { display: flex; gap: 8px; padding: 0 12px 6px 40px; position: relative; overflow: hidden; }   /* подсветки строк — на всю ширину, лишнее обрезаем */
+  .cj__ic, .cj__eye { position: relative; z-index: 1; }
+  /* ховер — отдельно на причину и отдельно на каждый платеж / документ; клик по причине выбирает ошибку и подсвечивает строку отчета */
+  .cj__rec .cj__main { position: relative; z-index: 0; cursor: pointer; }
+  .cj__rec .cj__main::before, .cj__pay::before { content: ""; position: absolute; top: 0; bottom: 0; left: -200px; right: -1000px; z-index: -1; }
+  .cj__rec .cj__main:hover::before, .cj__pay:hover::before { background: #f5f7fa; }
+  .cj__rec.is-sel .cj__main::before { background: #fff4f3; }
+  .cj__rec.is-sel::after { content: ""; position: absolute; left: 0; top: 4px; height: 22px; width: 3px; border-radius: 0 2px 2px 0; background: #c2140a; z-index: 1; }
   .cj__ic { width: 16px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #c2140a; /* @danger_icon-color */ }
   .cj__ic svg { width: 16px; height: 16px; }
   .cj__txt { flex: 1 1 0; min-width: 0; }
@@ -460,7 +464,7 @@
   /* общая сетка списка: колонка текста по самому длинному тексту, сумма сразу за ней; суммы внутри списка — на одной вертикали */
   .cj__pays { margin-top: 4px; display: grid; grid-template-columns: max-content auto; justify-content: start; column-gap: 12px; }
   /* сумма — отдельной колонкой справа, назначение под ней не заходит */
-  .cj__pay { display: contents; cursor: pointer; }
+  .cj__pay { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; position: relative; z-index: 0; cursor: pointer; }   /* строка платежа — своя подсетка, чтобы был свой ховер */
   .cj__pays > .cj__pay > div { padding: 3px 0; cursor: pointer; }
   .cj__pay-txt, .cj__pay-name { max-width: 440px; }   /* длинное назначение обрезаем, чтобы сумма не уезжала */
   .cj__pay-sum { grid-column: 2; text-align: right; color: #999; /* @unaccented_text-color */ white-space: nowrap; }
@@ -778,8 +782,8 @@ const recIcon = (x) => chk.done.has(x.id) ? SVG.ok : x.lvl === 'warn' ? SVG.aler
 const rec = (x) => {
   const i = ORDER().indexOf(x);
   const cls = (chk.sel === i ? ' is-sel' : '') + (chk.done.has(x.id) ? ' is-done' : '') + (chk.ign.has(x.id) ? ' is-ign' : '');
-  return `<div class="cj__rec${cls}" data-issue="${i}"><span class="cj__ic">${recIcon(x)}</span>
-    <div class="cj__txt"><div class="cj__main">${x.text}${x.btns.length ? `<span class="cj__acts">${x.btns.map(([t, m, k]) => { const lbl = t[0].toLowerCase() + t.slice(1);   // действие — ссылкой, с маленькой буквы
+  return `<div class="cj__rec${cls}"><span class="cj__ic">${recIcon(x)}</span>
+    <div class="cj__txt"><div class="cj__main" data-issue="${i}">${x.text}${x.btns.length ? `<span class="cj__acts">${x.btns.map(([t, m, k]) => { const lbl = t[0].toLowerCase() + t.slice(1);   // действие — ссылкой, с маленькой буквы
         return k === 'skip' ? `<button class="cj__link" type="button" data-ign="${x.id}">${lbl}</button>` : `<button class="cj__link" type="button" data-fix="${x.id}" data-msg="${m}">${lbl}</button>`; }).join('')}</span>` : ''}</div>
       <div class="cj__hint">${x.hint}</div></div>
     <span class="cj__eye" data-ign="${x.id}" title="${chk.ign.has(x.id) ? 'Учитывать' : 'Не учитывать'}">${SVG.eye}</span></div>`;
