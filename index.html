@@ -1061,10 +1061,10 @@ frame = DemoFrame.mount({
     { title: 'Макет: Расчеты с эквайером', href: 'https://www.figma.com/proto/GT0D3bbOekTyLM6KqvElaz/Главная-Эквайринга?page-id=449%3A35963&node-id=16950-247329&p=f&viewport=21152%2C-51481%2C1.4&t=vnE4BxIVAd5JeWJy-8&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=16950%3A249402&show-proto-sidebar=1&hide-ui=1' },
     { title: 'Макет: Компонент проверки отчета', href: 'https://axure.tensor.ru/ereport8_inter/%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0_%D0%BE%D1%82%D1%87%D0%B5%D1%82%D0%B0.html' },
   ],
-  value: { scenario: 'чек_1орг_2дог' },   // сценарий по умолчанию
+  value: { scenario: 'чек_старт', variant: 'тип_свернуты' },   // сценарий по умолчанию: «Типовое», узлы свернуты
   onChange({ scenario, variant }) { render(variant || scenario); },
 });
-render('чек_1орг_2дог');
+render('тип_свернуты');
 
 /* Варианты решения — отдельный переключатель вверху панели, не зависит от сценария */
 const ALTS = [['розовый', 'Розовый журнал'], ['сверка', 'Сверка']];
@@ -1077,7 +1077,7 @@ const drawAlts = () => {
 };
 drawAlts();
 frame.panel.querySelector('.df-card--scen').before(altCard);
-render('чек_1орг_2дог');
+render('тип_свернуты');
 altCard.addEventListener('click', (e) => {
   e.stopPropagation();   // иначе рамка примет клик за выбор сценария
   const r = e.target.closest('[data-alt]'); if (!r || r.dataset.alt === ALT) return;
